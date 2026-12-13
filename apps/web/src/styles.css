@@ -79,6 +79,17 @@ button {
 }
 button:hover:not(:disabled) { background: #681739; }
 button:disabled { opacity: .7; cursor: progress; }
+.button-secondary {
+  margin-top: 10px;
+  border: 1px solid currentColor;
+  background: transparent;
+  color: var(--accent);
+}
+.button-secondary:hover:not(:disabled) { background: #f8edf2; }
+.quote-card .button-secondary { color: #fff8f5; }
+.quote-card .button-secondary:hover { background: #ffffff1a; }
+.quote-card :focus-visible { outline-color: #efb295; }
+.copy-feedback { margin-top: 8px; color: #f1dce5; font-size: .875rem; }
 
 .quote-card {
   display: flex;

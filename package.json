@@ -8,6 +8,7 @@
     "dev:vendor": "npm run dev -w mock-vendor-api",
     "dev:api": "npm run dev -w api",
     "dev:web": "npm run dev -w web",
+    "demo": "npm run demo -w api",
     "test": "npm test --workspaces --if-present",
     "typecheck": "npm run typecheck --workspaces --if-present"
   },

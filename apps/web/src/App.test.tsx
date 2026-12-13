@@ -28,7 +28,12 @@ describe("App", () => {
     const submit = vi.fn(() => new Promise<Q>((r) => { resolve = r; }));
     const user = userEvent.setup();
     render(<App submitQuote={submit} />);
-    await fillAndSubmit(user);
+    await user.click(screen.getByRole("button", { name: /load sample loan/i }));
+    expect(submit).not.toHaveBeenCalled();
+    expect(screen.getByLabelText(/loan amount/i)).toHaveValue(250000);
+    expect(screen.getByLabelText(/loan term/i)).toHaveValue(360);
+    expect(screen.getByLabelText(/risk band/i)).toHaveValue("MEDIUM");
+    await user.click(screen.getByRole("button", { name: /generate quote/i }));
 
     expect(await screen.findByRole("status")).toHaveTextContent(/requesting quote/i);
     expect(screen.getByRole("button", { name: /generating/i })).toBeDisabled();
@@ -38,6 +43,14 @@ describe("App", () => {
     await waitFor(() => expect(screen.getByText("abc-123")).toBeInTheDocument());
     expect(screen.getByText("3.50%")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /generate quote/i })).toBeEnabled();
+
+    await user.click(screen.getByRole("button", { name: /copy quote summary/i }));
+    expect(await screen.findByRole("status")).toHaveTextContent(/copied to clipboard/i);
+    const copied = await navigator.clipboard.readText();
+    expect(copied).toContain("Quote ID: abc-123");
+    expect(copied).toContain("Loan amount: $250,000.00 AUD");
+    expect(copied).toContain("Commission rate: 3.50%");
+    expect(copied).toContain("Total commission: $8,750.00 AUD");
 
     await user.selectOptions(screen.getByLabelText(/risk band/i), "HIGH");
     expect(screen.queryByText("abc-123")).not.toBeInTheDocument();

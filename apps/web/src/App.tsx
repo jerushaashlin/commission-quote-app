@@ -7,7 +7,7 @@ import type { QuoteRequest } from "./lib/validation";
 type State =
   | { status: "idle" }
   | { status: "loading" }
-  | { status: "success"; quote: Quote }
+  | { status: "success"; quote: Quote; loan: QuoteRequest }
   | { status: "error"; message: string };
 
 interface AppProps {
@@ -24,7 +24,7 @@ export function App({ submitQuote = (r) => createQuote(r) }: AppProps) {
     inFlight.current = true;
     setState({ status: "loading" });
     try {
-      setState({ status: "success", quote: await submitQuote(request) });
+      setState({ status: "success", quote: await submitQuote(request), loan: request });
     } catch (err) {
       const message = err instanceof QuoteApiError ? err.message : "Something went wrong. Please try again.";
       setState({ status: "error", message });
@@ -61,7 +61,7 @@ export function App({ submitQuote = (r) => createQuote(r) }: AppProps) {
               {state.status === "idle" && <p className="quote-placeholder">Your quote will appear here after you generate it.</p>}
               {state.status === "loading" && <p className="status" role="status"><span className="spinner" aria-hidden="true" />Requesting quote…</p>}
               {state.status === "error" && <p className="error" role="alert">{state.message}</p>}
-              {state.status === "success" && <QuoteResult quote={state.quote} />}
+              {state.status === "success" && <QuoteResult quote={state.quote} loan={state.loan} />}
             </div>
           </section>
         </div>

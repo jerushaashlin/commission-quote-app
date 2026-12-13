@@ -7,6 +7,12 @@ interface Props {
   onEdit: () => void;
 }
 
+const sampleLoan: FormValues = {
+  loanAmount: "250000",
+  loanTermInMonths: "360",
+  riskBand: "MEDIUM",
+};
+
 export function QuoteForm({ loading, onSubmit, onEdit }: Props) {
   const [values, setValues] = useState<FormValues>({ loanAmount: "", loanTermInMonths: "", riskBand: "" });
   const [errors, setErrors] = useState<FieldErrors>({});
@@ -26,6 +32,12 @@ export function QuoteForm({ loading, onSubmit, onEdit }: Props) {
     }
     setErrors({});
     onSubmit(result.data);
+  }
+
+  function loadSample() {
+    setValues(sampleLoan);
+    setErrors({});
+    onEdit();
   }
 
   return (
@@ -69,6 +81,9 @@ export function QuoteForm({ loading, onSubmit, onEdit }: Props) {
 
       <button type="submit" disabled={loading}>
         {loading ? "Generating…" : "Generate Quote"}
+      </button>
+      <button className="button-secondary" type="button" disabled={loading} onClick={loadSample}>
+        Load sample loan
       </button>
     </form>
   );

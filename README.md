@@ -25,7 +25,7 @@ npm run dev              # starts all three services
 
 Open the Local URL printed by Vite, usually **http://localhost:5173**. If that port is busy, Vite prints the next available port.
 
-For a sample quote, enter **250000 AUD**, **360 months**, and **Medium**. The mock returns a **3.50%** commission rate and **8,750.00 AUD** in total commission.
+Click **Load sample loan** to fill in **250000 AUD**, **360 months**, and **Medium**. Click **Generate Quote** to request a **3.50%** commission rate and **8,750.00 AUD** in total commission. Use **Copy quote summary** to copy the result and its loan details.
 
 | Service         | URL                    |
 | --------------- | ---------------------- |
@@ -45,6 +45,19 @@ The mock fails randomly (`VENDOR_FAILURE_RATE`, default 25%). The backend retrie
 npm test             # all workspaces
 npm run typecheck    # TypeScript across all workspaces
 ```
+
+## Run the reviewer demo
+
+After `npm ci`, run `npm run demo`. No `.env` file or running services are required. The demo starts the backend and mock vendor on temporary loopback ports and makes real HTTP requests to check four scenarios:
+
+| Scenario | Expected result |
+| --- | --- |
+| Call the mock vendor without an API key | HTTP 401 |
+| Quote 250,000 AUD over 360 months at medium risk | HTTP 200, 3.50%, 8,750.00 AUD |
+| Force a vendor outage | HTTP 503 |
+| Make the vendor exceed the backend timeout | HTTP 504 |
+
+The demo disables retries so each failure is visible immediately. Each scenario prints a pass result, and an unexpected response causes a nonzero exit. The normal development server still uses its configured latency, failure rate, and retries.
 
 ## API contract (vendor)
 
@@ -79,4 +92,4 @@ Mock pricing rule (for realism only): base rate LOW 1% / MEDIUM 2% / HIGH 3.5%, 
 
 ## AI usage
 
-Claude helped scaffold the monorepo, mock vendor, backend client, React UI, and initial tests. OpenAI Codex reviewed the implementation, updated vendor timeout and redirect handling, moved mock authentication ahead of request parsing, redesigned the quote form and summary, and added regression coverage.
+Claude helped scaffold the monorepo, mock vendor, backend client, React UI, and initial tests. OpenAI Codex reviewed the implementation, updated vendor timeout and redirect handling, moved mock authentication ahead of request parsing, redesigned the quote form and summary, added regression coverage, and built the reviewer demo.
