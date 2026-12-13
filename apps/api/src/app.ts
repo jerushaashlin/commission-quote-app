@@ -34,7 +34,7 @@ export function createApp({ quoteClient, webOrigin }: AppDeps) {
     res.json({ status: "ok" });
   });
 
-  app.post("/api/quotes", async (req: Request, res: Response) => {
+  app.post("/api/quotes", async (req: Request, res: Response, next: NextFunction) => {
     const parsed = quoteInputSchema.safeParse(req.body);
     if (!parsed.success) {
       res.status(400).json({
@@ -53,7 +53,7 @@ export function createApp({ quoteClient, webOrigin }: AppDeps) {
         res.status(status).json({ error: { code, message } });
         return;
       }
-      throw err;
+      next(err);
     }
   });
 

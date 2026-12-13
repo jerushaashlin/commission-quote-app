@@ -44,7 +44,10 @@ export function createVendorClient(opts: VendorClientOptions): QuoteClient {
         headers: { "content-type": "application/json", "api-key": opts.apiKey },
         body: JSON.stringify(input),
         signal: controller.signal,
+        redirect: "manual",
       });
+
+      if (!res.ok) await res.body?.cancel();
 
       if (res.status === 401 || res.status === 403) {
         throw new VendorError("auth", "Vendor rejected our credentials", res.status);
@@ -56,12 +59,19 @@ export function createVendorClient(opts: VendorClientOptions): QuoteClient {
         throw new VendorError("rejected", "Vendor rejected the request", res.status);
       }
 
-      const parsed = quoteResultSchema.safeParse(await res.json().catch(() => null));
+      let body: unknown;
+      try {
+        body = await res.json();
+      } catch (err) {
+        if (!(err instanceof SyntaxError)) throw err;
+        throw new VendorError("bad_response", "Vendor returned invalid JSON");
+      }
+      const parsed = quoteResultSchema.safeParse(body);
       if (!parsed.success) throw new VendorError("bad_response", "Vendor returned an invalid payload");
       return parsed.data;
     } catch (err) {
       if (err instanceof VendorError) throw err;
-      if ((err as Error)?.name === "AbortError") throw new VendorError("timeout", "Vendor request timed out");
+      if (controller.signal.aborted) throw new VendorError("timeout", "Vendor request timed out");
       throw new VendorError("unavailable", "Could not reach vendor"); // network error
     } finally {
       clearTimeout(timer);

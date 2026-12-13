@@ -48,6 +48,24 @@ describe("vendor client", () => {
     await expect(make(hang, 0).requestQuote(input)).rejects.toMatchObject({ kind: "timeout" });
   });
 
+  it("times out while reading the response body", async () => {
+    const fetchMock: typeof fetch = async (_url, init) =>
+      new Response(new ReadableStream({
+        start(stream) {
+          const signal = init?.signal;
+          signal?.addEventListener("abort", () => stream.error(signal.reason));
+        },
+      }));
+    await expect(make(fetchMock, 0).requestQuote(input)).rejects.toMatchObject({ kind: "timeout" });
+  });
+
+  it("does not follow a redirect with the vendor credential", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(Response.redirect("https://other.example", 307));
+    await expect(make(fetchMock).requestQuote(input)).rejects.toMatchObject({ kind: "rejected" });
+    expect(fetchMock.mock.calls[0][1]).toMatchObject({ redirect: "manual" });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
   it("rejects a malformed vendor payload", async () => {
     const fetchMock = vi.fn().mockResolvedValue(json(200, { quoteId: 5 }));
     await expect(make(fetchMock).requestQuote(input)).rejects.toBeInstanceOf(VendorError);

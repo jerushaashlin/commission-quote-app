@@ -18,7 +18,7 @@ TypeScript everywhere. React + Vite (UI), Express + Zod (backend and mock), Vite
 ## Run it
 
 ```bash
-npm install
+npm ci
 cp .env.example .env     # defaults work out of the box
 npm run dev              # starts all three services
 ```
@@ -77,6 +77,4 @@ Mock pricing rule (for realism only): base rate LOW 1% / MEDIUM 2% / HIGH 3.5%, 
 
 ## AI usage
 
-_Edit this section to reflect how you actually used AI before submitting._
-
-I used Claude to help scaffold this project: the monorepo layout, the initial mock vendor API, the backend vendor client (timeout/retry/error mapping), the React components and the test suites. I reviewed the generated code, ran the tests and an end-to-end smoke test, and I'm able to explain and defend the design decisions listed above and their trade-offs.
+Claude helped scaffold the monorepo, mock vendor, backend client, React UI, and initial tests. OpenAI Codex reviewed the implementation, updated vendor timeout and redirect handling, moved mock authentication ahead of request parsing, and added regression tests.

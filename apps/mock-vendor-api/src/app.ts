@@ -54,7 +54,6 @@ export function createMockVendorApp(options: MockVendorOptions) {
   const random = options.random ?? Math.random;
   const app = express();
   app.disable("x-powered-by");
-  app.use(express.json({ limit: "10kb" }));
 
   app.get("/health", (_req, res) => {
     res.json({ status: "ok" });
@@ -69,7 +68,7 @@ export function createMockVendorApp(options: MockVendorOptions) {
     next();
   });
 
-  app.post("/v1/commission-quotes", async (req: Request, res: Response) => {
+  app.post("/v1/commission-quotes", express.json({ limit: "10kb" }), async (req: Request, res: Response) => {
     const wait = options.latencyMs?.() ?? 0;
     if (wait > 0) await new Promise((r) => setTimeout(r, wait));
 

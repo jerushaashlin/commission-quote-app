@@ -14,6 +14,14 @@ describe("mock vendor API", () => {
     expect(res.status).toBe(401);
   });
 
+  it("authenticates before parsing the request body", async () => {
+    const res = await request(build())
+      .post("/v1/commission-quotes")
+      .set("content-type", "application/json")
+      .send("{");
+    expect(res.status).toBe(401);
+  });
+
   it("rejects requests with a wrong api-key", async () => {
     const res = await request(build()).post("/v1/commission-quotes").set("api-key", "nope").send(valid);
     expect(res.status).toBe(401);
