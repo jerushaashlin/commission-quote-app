@@ -38,6 +38,10 @@ describe("App", () => {
     await waitFor(() => expect(screen.getByText("abc-123")).toBeInTheDocument());
     expect(screen.getByText("3.50%")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /generate quote/i })).toBeEnabled();
+
+    await user.selectOptions(screen.getByLabelText(/risk band/i), "HIGH");
+    expect(screen.queryByText("abc-123")).not.toBeInTheDocument();
+    expect(screen.getByText(/your quote will appear here/i)).toBeInTheDocument();
   });
 
   it("shows an error message when quote generation fails, and allows retry", async () => {

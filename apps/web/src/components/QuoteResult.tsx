@@ -5,16 +5,19 @@ const percent = new Intl.NumberFormat("en-AU", { style: "percent", minimumFracti
 
 export function QuoteResult({ quote }: { quote: Quote }) {
   return (
-    <section className="card result" aria-labelledby="result-heading">
-      <h2 id="result-heading">Commission quote</h2>
-      <dl>
-        <dt>Quote ID</dt>
-        <dd className="mono">{quote.quoteId}</dd>
+    <dl className="result">
+      <div className="result-total">
+        <dt>Total commission <span className="unit">AUD</span></dt>
+        <dd className="total">{money.format(quote.totalCommission)}</dd>
+      </div>
+      <div className="result-row">
         <dt>Commission rate</dt>
         <dd>{percent.format(quote.commissionRate)}</dd>
-        <dt>Total commission</dt>
-        <dd className="total">{money.format(quote.totalCommission)}</dd>
-      </dl>
-    </section>
+      </div>
+      <div className="result-row">
+        <dt>Quote ID</dt>
+        <dd className="mono">{quote.quoteId}</dd>
+      </div>
+    </dl>
   );
 }

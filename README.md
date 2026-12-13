@@ -13,7 +13,7 @@ TypeScript everywhere. React + Vite (UI), Express + Zod (backend and mock), Vite
 
 ## Prerequisites
 
-- Node.js 20.6+ (developed on Node 22) and npm
+- Node.js 22 or newer and npm. Check your active version with `node -v` before starting. The API startup commands use Node's `--env-file` flag, which Node 18 does not support.
 
 ## Run it
 
@@ -23,7 +23,9 @@ cp .env.example .env     # defaults work out of the box
 npm run dev              # starts all three services
 ```
 
-Then open **http://localhost:5173**.
+Open the Local URL printed by Vite, usually **http://localhost:5173**. If that port is busy, Vite prints the next available port.
+
+For a sample quote, enter **250000 AUD**, **360 months**, and **Medium**. The mock returns a **3.50%** commission rate and **8,750.00 AUD** in total commission.
 
 | Service         | URL                    |
 | --------------- | ---------------------- |
@@ -77,4 +79,4 @@ Mock pricing rule (for realism only): base rate LOW 1% / MEDIUM 2% / HIGH 3.5%, 
 
 ## AI usage
 
-Claude helped scaffold the monorepo, mock vendor, backend client, React UI, and initial tests. OpenAI Codex reviewed the implementation, updated vendor timeout and redirect handling, moved mock authentication ahead of request parsing, and added regression tests.
+Claude helped scaffold the monorepo, mock vendor, backend client, React UI, and initial tests. OpenAI Codex reviewed the implementation, updated vendor timeout and redirect handling, moved mock authentication ahead of request parsing, redesigned the quote form and summary, and added regression coverage.
